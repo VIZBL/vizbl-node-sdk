@@ -1,0 +1,757 @@
+{
+  "openapi": "3.0.0",
+  "paths": {
+    "/developer-api/uploads/presign": {
+      "post": {
+        "operationId": "developerApiPresignUpload",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeveloperApiUploadPresignRequestDto"
+              },
+              "examples": {
+                "modelSource": {
+                  "summary": "Create a model source upload session",
+                  "value": {
+                    "type": "model_source",
+                    "fileName": "chair.glb",
+                    "fileSize": 18452312,
+                    "fileType": "model/gltf-binary"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "400": {
+            "description": "Invalid upload request or unsupported file metadata",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid Developer API secret key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Developer API key does not have upload permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeveloperApiUploadPresignResponseDto_Output"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create a presigned upload URL for Developer API files",
+        "tags": [
+          "Developer API Uploads"
+        ]
+      }
+    },
+    "/developer-api/objects/{tinuuid}": {
+      "delete": {
+        "operationId": "developerApiDeleteObject",
+        "parameters": [
+          {
+            "name": "tinuuid",
+            "required": true,
+            "in": "path",
+            "description": "Public object tinuuid",
+            "schema": {
+              "example": "VQ6EAOKbQdSnFkRmVUQAAA",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "400": {
+            "description": "Invalid object tinuuid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid Developer API secret key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Developer API key does not have delete permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Object not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Developer API auth token exchange failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeveloperApiObjectDeleteResponseDto_Output"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Delete a Developer API object",
+        "tags": [
+          "Developer API Objects"
+        ]
+      }
+    },
+    "/developer-api/objects/imports": {
+      "post": {
+        "operationId": "developerApiCreateObjectImport",
+        "parameters": [
+          {
+            "name": "x-idempotency-key",
+            "in": "header",
+            "description": "Optional idempotency key for safely retrying import job creation",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "example": "import-chair-2026-06-11"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeveloperApiObjectImportRequestDto"
+              },
+              "examples": {
+                "singleModelImport": {
+                  "summary": "Import and publish one uploaded source model",
+                  "value": {
+                    "name": "Oak lounge chair",
+                    "variants": [
+                      {
+                        "uploadId": "upl_01HX7P6P1P7J9W8V4Y2R7A1KQ9",
+                        "name": "Default"
+                      }
+                    ],
+                    "description": "Low profile lounge chair with wooden legs.",
+                    "tags": [
+                      "chair",
+                      "wood"
+                    ],
+                    "category": "chairs",
+                    "mechanic": "floor",
+                    "ai_generate": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "400": {
+            "description": "Invalid import request or upload session state",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid Developer API secret key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Developer API key does not have import permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Idempotency key is already used for a different request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeveloperApiObjectImportJobResponseDto_Output"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create a Developer API object import job",
+        "tags": [
+          "Developer API Object Imports"
+        ]
+      }
+    },
+    "/developer-api/objects/imports/{jobId}": {
+      "get": {
+        "operationId": "developerApiReadObjectImport",
+        "parameters": [
+          {
+            "name": "jobId",
+            "required": true,
+            "in": "path",
+            "description": "Developer API import job id",
+            "schema": {
+              "example": "objimp_01HX7P8FQH4A0VZN0XG5M1NE1R",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Missing or invalid Developer API secret key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Developer API key does not have read permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Import job not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeveloperApiObjectImportJobResponseDto_Output"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Read a Developer API object import job",
+        "tags": [
+          "Developer API Object Imports"
+        ]
+      }
+    }
+  },
+  "info": {
+    "title": "Vizbl Developer API",
+    "description": "Public Developer API for uploading, importing, converting, publishing, and deleting 3D object models.",
+    "version": "1.0.0",
+    "contact": {}
+  },
+  "tags": [],
+  "servers": [],
+  "components": {
+    "securitySchemes": {
+      "bearer": {
+        "scheme": "bearer",
+        "bearerFormat": "secret_api_key",
+        "type": "http",
+        "description": "Use Authorization: Bearer <secret_api_key>."
+      }
+    },
+    "schemas": {
+      "DeveloperApiUploadPresignRequestDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "model_source"
+            ],
+            "description": "Developer API upload purpose."
+          },
+          "fileName": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Original source file name, including extension."
+          },
+          "fileSize": {
+            "type": "integer",
+            "exclusiveMinimum": true,
+            "maximum": 9007199254740991,
+            "description": "Exact source file size in bytes.",
+            "minimum": 0
+          },
+          "fileType": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Source file MIME type sent with the upload."
+          }
+        },
+        "required": [
+          "type",
+          "fileName",
+          "fileSize",
+          "fileType"
+        ]
+      },
+      "ErrorResponseDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "number",
+            "enum": [
+              100,
+              101,
+              102,
+              103,
+              200,
+              201,
+              202,
+              203,
+              204,
+              205,
+              206,
+              207,
+              208,
+              210,
+              300,
+              301,
+              302,
+              303,
+              304,
+              307,
+              308,
+              400,
+              401,
+              402,
+              403,
+              404,
+              405,
+              406,
+              407,
+              408,
+              409,
+              410,
+              411,
+              412,
+              413,
+              414,
+              415,
+              416,
+              417,
+              418,
+              421,
+              422,
+              423,
+              424,
+              428,
+              429,
+              456,
+              500,
+              501,
+              502,
+              503,
+              504,
+              505,
+              507,
+              508
+            ]
+          },
+          "code": {
+            "type": "string",
+            "description": "Machine-readable error id (i18n dictionary key), e.g. `shopify.ERROR_ID_TOKEN_INVALID`; `http_error.<STATUS>` when there is no specific one."
+          },
+          "error": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "type": "string"
+              }
+            ],
+            "items": {
+              "type": "string"
+            }
+          },
+          "stack": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "code",
+          "error"
+        ]
+      },
+      "DeveloperApiUploadPresignResponseDto_Output": {
+        "type": "object",
+        "properties": {
+          "uploadId": {
+            "type": "string",
+            "description": "Opaque upload session id used by the import endpoint."
+          },
+          "uploadUrl": {
+            "type": "string",
+            "description": "Presigned POST target URL."
+          },
+          "uploadMethod": {
+            "type": "string",
+            "enum": [
+              "POST"
+            ],
+            "description": "HTTP method to use for the direct storage upload."
+          },
+          "uploadFields": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Form fields that must be sent with the multipart POST upload."
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$",
+            "description": "UTC timestamp when the upload session expires."
+          },
+          "maxSizeBytes": {
+            "type": "integer",
+            "exclusiveMinimum": true,
+            "maximum": 9007199254740991,
+            "description": "Maximum accepted size for this specific signed upload.",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "uploadId",
+          "uploadUrl",
+          "uploadMethod",
+          "uploadFields",
+          "expiresAt",
+          "maxSizeBytes"
+        ],
+        "additionalProperties": false
+      },
+      "DeveloperApiObjectDeleteResponseDto_Output": {
+        "type": "object",
+        "properties": {
+          "tinuuid": {
+            "type": "string",
+            "description": "Deleted object public tinuuid."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "deleted"
+            ],
+            "description": "Object deletion result status."
+          }
+        },
+        "required": [
+          "tinuuid",
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      "DeveloperApiObjectImportRequestDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Public object name."
+          },
+          "variants": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "uploadId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "Upload session id returned by the presign endpoint."
+                },
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "Display name for the model variant."
+                }
+              },
+              "required": [
+                "uploadId",
+                "name"
+              ]
+            },
+            "description": "Uploaded source model variants in display order."
+          },
+          "description": {
+            "description": "Optional public object description.",
+            "type": "string",
+            "minLength": 1
+          },
+          "tags": {
+            "description": "Optional public object tags.",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "category": {
+            "description": "Optional Go backend category id.",
+            "type": "string",
+            "minLength": 1
+          },
+          "mechanic": {
+            "type": "string",
+            "enum": [
+              "all",
+              "wall",
+              "floor",
+              "ceiling",
+              "carpet"
+            ],
+            "description": "Placement mechanic used by the imported object."
+          },
+          "ai_generate": {
+            "description": "When true, attempts best-effort AI preview generation.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "name",
+          "variants"
+        ]
+      },
+      "DeveloperApiObjectImportJobResponseDto_Output": {
+        "type": "object",
+        "properties": {
+          "jobId": {
+            "type": "string",
+            "description": "Opaque import process id."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "queued",
+              "processing",
+              "succeeded",
+              "failed"
+            ],
+            "description": "Current import job lifecycle status."
+          },
+          "stage": {
+            "type": "string",
+            "enum": [
+              "validating_upload",
+              "waiting_for_worker",
+              "rendering_scene",
+              "uploading_artifacts",
+              "converting_usdz",
+              "creating_object",
+              "publishing_object",
+              "generating_cover"
+            ],
+            "description": "Current processing stage for queued or processing jobs."
+          },
+          "tinuuid": {
+            "type": "string",
+            "description": "Published object public tinuuid, present after successful import."
+          },
+          "url": {
+            "type": "string",
+            "description": "Published object public URL, present after successful import.",
+            "format": "uri"
+          },
+          "error": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string",
+                "enum": [
+                  "scene_core_not_loaded",
+                  "render_timeout",
+                  "render_failed",
+                  "source_download_failed",
+                  "source_upload_changed",
+                  "artifact_upload_failed",
+                  "usdz_conversion_failed",
+                  "object_import_failed",
+                  "auth_token_exchange_failed",
+                  "processor_failed"
+                ],
+                "description": "Stable machine-readable import failure code."
+              },
+              "message": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Human-readable error message."
+              }
+            },
+            "required": [
+              "code",
+              "message"
+            ],
+            "additionalProperties": false
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "string",
+                  "enum": [
+                    "ai_preview_generation_failed"
+                  ],
+                  "description": "Stable machine-readable non-blocking warning code."
+                },
+                "message": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "Human-readable warning message."
+                }
+              },
+              "required": [
+                "code",
+                "message"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "retryAfterMs": {
+            "type": "integer",
+            "description": "Suggested polling delay in milliseconds.",
+            "exclusiveMinimum": true,
+            "maximum": 9007199254740991,
+            "minimum": 0
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$",
+            "description": "UTC job creation timestamp."
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$",
+            "description": "UTC last job update timestamp."
+          }
+        },
+        "required": [
+          "jobId",
+          "status",
+          "createdAt",
+          "updatedAt"
+        ],
+        "additionalProperties": false
+      }
+    }
+  }
+}

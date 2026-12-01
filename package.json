@@ -1,0 +1,75 @@
+{
+  "name": "@vizbl/node",
+  "version": "0.1.1",
+  "description": "Official Node.js SDK for the Vizbl Developer API",
+  "main": "dist/index.js",
+  "module": "dist/index.mjs",
+  "types": "dist/index.d.ts",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.mjs",
+      "require": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "examples",
+    "README.md",
+    "openapi/developer-api/openapi.json"
+  ],
+  "scripts": {
+    "changeset": "changeset",
+    "fetch-openapi": "tsx scripts/fetch-openapi.ts",
+    "generate": "openapi-ts -i openapi/developer-api/openapi.json -o src/generated -c @hey-api/client-fetch",
+    "build": "tsup src/index.ts --format cjs,esm --dts --clean",
+    "pack:check": "pnpm build && sh -c 'tarball=$(npm pack --dry-run --silent); test -z \"$tarball\" || rm -f \"$tarball\"'",
+    "release": "pnpm validate && changeset publish",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --dir tests",
+    "validate": "pnpm validate:sdk && pnpm validate:mcp",
+    "validate:mcp": "pnpm --filter @vizbl/mcp validate",
+    "validate:sdk": "pnpm generate && git diff --exit-code -- src/generated openapi/developer-api/openapi.json && pnpm typecheck && pnpm test && pnpm pack:check",
+    "version": "changeset version",
+    "prepublishOnly": "pnpm build"
+  },
+  "keywords": [
+    "vizbl",
+    "developer-api",
+    "3d",
+    "ar",
+    "sdk"
+  ],
+  "homepage": "https://developer.vizbl.com/docs/node-sdk",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/VIZBL/vizbl-node-sdk.git"
+  },
+  "bugs": {
+    "url": "https://github.com/VIZBL/vizbl-node-sdk/issues"
+  },
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  },
+  "pnpm": {
+    "overrides": {
+      "human-id": "4.1.1"
+    }
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "@changesets/cli": "^2.29.8",
+    "@hey-api/openapi-ts": "^0.98.2",
+    "@types/node": "^24.10.3",
+    "changesets-gitlab": "^0.13.4",
+    "tsup": "^8.5.1",
+    "tsx": "^4.20.6",
+    "typescript": "^5.9.3",
+    "vitest": "^3.0.5"
+  },
+  "packageManager": "pnpm@10.11.0"
+}

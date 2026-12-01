@@ -1,0 +1,63 @@
+{
+  "name": "@vizbl/mcp",
+  "version": "0.1.1",
+  "description": "Deprecated: use the Vizbl MCP server at https://mcp.vizbl.com/mcp",
+  "type": "module",
+  "bin": {
+    "vizbl-mcp": "dist/cli.js"
+  },
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "pnpm --dir ../.. build && tsup src/index.ts src/cli.ts --format esm --dts --clean",
+    "pack:check": "pnpm build && sh -c 'tarball=$(npm pack --dry-run --silent); test -z \"$tarball\" || rm -f \"$tarball\"'",
+    "test": "vitest run",
+    "typecheck": "pnpm --dir ../.. build && tsc --noEmit",
+    "validate": "pnpm typecheck && pnpm test && pnpm pack:check"
+  },
+  "keywords": [
+    "vizbl",
+    "mcp",
+    "developer-api",
+    "3d",
+    "ar"
+  ],
+  "homepage": "https://developer.vizbl.com/docs/node-sdk",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/VIZBL/vizbl-node-sdk.git",
+    "directory": "packages/mcp"
+  },
+  "bugs": {
+    "url": "https://github.com/VIZBL/vizbl-node-sdk/issues"
+  },
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.29.0",
+    "@vizbl/node": "workspace:*",
+    "zod": "^4.4.3"
+  },
+  "devDependencies": {
+    "@types/node": "^24.10.3",
+    "tsup": "^8.5.1",
+    "typescript": "^5.9.3",
+    "vitest": "^3.0.5"
+  }
+}
